@@ -10,6 +10,7 @@ import { useCatch } from '../reactHelper';
 import BackIcon from '../common/components/BackIcon';
 import PasswordField from '../common/components/PasswordField';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { isPasswordWeak } from '../common/util/passwordPolicy';
 
 const useStyles = makeStyles()((theme) => ({
   container: {
@@ -99,6 +100,8 @@ const ResetPasswordPage = () => {
             name="password"
             value={password}
             autoComplete="new-password"
+            error={isPasswordWeak(password)}
+            helperText={t('userPasswordHint')}
             onChange={(event) => setPassword(event.target.value)}
           />
         )}
