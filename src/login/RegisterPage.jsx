@@ -106,6 +106,7 @@ const RegisterPage = () => {
         <PasswordField
           required
           label={t('userPassword')}
+          showStrengthHint
           name="password"
           value={password}
           autoComplete="current-password"

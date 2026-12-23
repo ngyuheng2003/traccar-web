@@ -163,6 +163,7 @@ const UserPage = () => {
                 <PasswordField
                   onChange={(e) => setItem({ ...item, password: e.target.value })}
                   label={t('userPassword')}
+                  showStrengthHint
                 />
               )}
               {totpEnable && (

@@ -96,6 +96,7 @@ const ResetPasswordPage = () => {
           <PasswordField
             required
             label={t('userPassword')}
+            showStrengthHint
             name="password"
             value={password}
             autoComplete="new-password"

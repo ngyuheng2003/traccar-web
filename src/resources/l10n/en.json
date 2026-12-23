@@ -213,6 +213,7 @@
     "errorZero": "Can't be zero",
     "userEmail": "Email",
     "userPassword": "Password",
+    "userPasswordStrength": "Password must be at least 8 characters and contain a digit",
     "userAdmin": "Admin",
     "userRemember": "Remember",
     "userExpirationTime": "Expiration",
