@@ -11,6 +11,7 @@ import BackIcon from '../common/components/BackIcon';
 import PasswordField from '../common/components/PasswordField';
 import TotpQrCodeButton from '../common/components/TotpQrCodeButton';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { isPasswordWeak } from '../common/util/passwordPolicy';
 
 const useStyles = makeStyles()((theme) => ({
   container: {
@@ -108,7 +109,9 @@ const RegisterPage = () => {
           label={t('userPassword')}
           name="password"
           value={password}
-          autoComplete="current-password"
+          autoComplete="new-password"
+          error={isPasswordWeak(password)}
+          helperText={t('userPasswordHint')}
           onChange={(event) => setPassword(event.target.value)}
         />
         {totpForce && (
