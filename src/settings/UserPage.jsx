@@ -35,6 +35,7 @@ import { sessionActions } from '../store';
 import SelectField from '../common/components/SelectField';
 import PasswordField from '../common/components/PasswordField';
 import TotpQrCodeButton from '../common/components/TotpQrCodeButton';
+import { isPasswordWeak } from '../common/util/passwordPolicy';
 import SettingsMenu from './components/SettingsMenu';
 import useCommonUserAttributes from '../common/attributes/useCommonUserAttributes';
 import { useAdministrator, useRestriction, useManager } from '../common/util/permissions';
@@ -163,6 +164,8 @@ const UserPage = () => {
                 <PasswordField
                   onChange={(e) => setItem({ ...item, password: e.target.value })}
                   label={t('userPassword')}
+                  error={isPasswordWeak(item.password)}
+                  helperText={t('userPasswordHint')}
                 />
               )}
               {totpEnable && (
