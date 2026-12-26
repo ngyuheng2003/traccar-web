@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, TextField, Typography, IconButton } from '@mui/material';
+import { Button, TextField, Typography, IconButton, InputAdornment } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useNavigate } from 'react-router-dom';
 import LoginLayout from './LoginLayout';
@@ -9,7 +9,9 @@ import { useCatch, useAsyncTask } from '../reactHelper';
 import { messagesActions, sessionActions } from '../store';
 import BackIcon from '../common/components/BackIcon';
 import PasswordField from '../common/components/PasswordField';
+import TotpQrCodeButton from '../common/components/TotpQrCodeButton';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { isPasswordWeak } from '../common/util/passwordPolicy';
 
 const useStyles = makeStyles()((theme) => ({
   container: {
@@ -41,12 +43,13 @@ const RegisterPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [totpKey, setTotpKey] = useState(null);
 
   useAsyncTask(
     async ({ signal }) => {
       if (totpForce) {
-        const response = await fetchOrThrow('/api/users/totp', { method: 'POST', signal });
+        const response = await fetchOrThrow('api/users/totp', { method: 'POST', signal });
         setTotpKey(await response.text());
       }
     },
@@ -55,14 +58,19 @@ const RegisterPage = () => {
 
   const handleSubmit = useCatch(async (event) => {
     event.preventDefault();
-    await fetchOrThrow('/api/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, totpKey }),
-    });
-    dispatch(messagesActions.push({ message: t('loginCreated'), severity: 'success' }));
-    dispatch(sessionActions.updateServer({ ...server, newServer: false }));
-    navigate('/login');
+    setSubmitting(true);
+    try {
+      await fetchOrThrow('api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, totpKey }),
+      });
+      dispatch(messagesActions.push({ message: t('loginCreated'), severity: 'success' }));
+      dispatch(sessionActions.updateServer({ ...server, newServer: false }));
+      navigate('/login');
+    } finally {
+      setSubmitting(false);
+    }
   });
 
   return (
@@ -101,7 +109,9 @@ const RegisterPage = () => {
           label={t('userPassword')}
           name="password"
           value={password}
-          autoComplete="current-password"
+          autoComplete="new-password"
+          error={isPasswordWeak(password)}
+          helperText={t('userPasswordHint')}
           onChange={(event) => setPassword(event.target.value)}
         />
         {totpForce && (
@@ -111,7 +121,14 @@ const RegisterPage = () => {
             name="totpKey"
             value={totpKey || ''}
             slotProps={{
-              input: { readOnly: true },
+              input: {
+                readOnly: true,
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <TotpQrCodeButton email={email} totpKey={totpKey} />
+                  </InputAdornment>
+                ),
+              },
             }}
           />
         )}
@@ -120,7 +137,12 @@ const RegisterPage = () => {
           color="secondary"
           onClick={handleSubmit}
           type="submit"
-          disabled={!name || !password || !(server.newServer || /(.+)@(.+)\.(.{2,})/.test(email))}
+          disabled={
+            submitting ||
+            !name ||
+            !password ||
+            !(server.newServer || /(.+)@(.+)\.(.{2,})/.test(email))
+          }
           fullWidth
         >
           {t('loginRegister')}
