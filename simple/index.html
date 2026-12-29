@@ -18,6 +18,7 @@
   const LoginScreen = ({ server, setServer, setUser }) => {
     const [email, setEmail] = React.useState('');
     const [password, setPassword] = React.useState('');
+    const [error, setError] = React.useState('');
 
     const handleSubmit = (event) => {
       event.preventDefault();
@@ -29,7 +30,11 @@
             body: JSON.stringify({ name: email, email, password }),
           });
           if (response.ok) {
+            setError('');
             setServer({ ...server, newServer: false });
+          } else {
+            const message = await response.text();
+            setError(message.split('\n')[0].replace(/^(?:(?:[\w$]+\.)*[\w$]+(?:Exception|Error)?:\s*)+/i, ''));
           }
         } else {
           const query = `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
@@ -65,6 +70,12 @@
           placeholder="Password"
           type="password"
         />
+        {server.newServer && (
+          <small>At least 8 characters, including a digit</small>
+        )}
+        {error && (
+          <small style={{ color: 'red' }}>{error}</small>
+        )}
         <button type="submit">
           {server.newServer ? 'Register' : 'Login'}
         </button>
